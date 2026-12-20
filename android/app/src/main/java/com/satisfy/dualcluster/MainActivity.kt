@@ -27,20 +27,26 @@ class MainActivity : Activity() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION -> {
-                    val state = intent.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE, -1)
-                    statusText.text = if (state == WifiP2pManager.WIFI_P2P_STATE_ENABLED) {
-                        "Wi-Fi Direct is enabled. Tap Scan for devices."
-                    } else {
-                        "Turn on Wi-Fi to use nearby-device discovery."
+                    if (::statusText.isInitialized) {
+                        val state = intent.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE, -1)
+                        statusText.text = if (state == WifiP2pManager.WIFI_P2P_STATE_ENABLED) {
+                            "Wi-Fi Direct is enabled. Tap Scan for devices."
+                        } else {
+                            "Turn on Wi-Fi to use nearby-device discovery."
+                        }
                     }
                 }
-                WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION -> requestPeers()
+                WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION -> {
+                    if (::peersText.isInitialized) requestPeers()
+                }
                 WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION -> {
-                    val state = intent.getIntExtra(WifiP2pManager.EXTRA_DISCOVERY_STATE, -1)
-                    if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) {
-                        statusText.text = "Scanning for nearby devices…"
-                    } else if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED) {
-                        statusText.text = "Scan stopped. You can scan again."
+                    if (::statusText.isInitialized) {
+                        val state = intent.getIntExtra(WifiP2pManager.EXTRA_DISCOVERY_STATE, -1)
+                        if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) {
+                            statusText.text = "Scanning for nearby devices…"
+                        } else if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED) {
+                            statusText.text = "Scan stopped. You can scan again."
+                        }
                     }
                 }
             }
@@ -123,7 +129,7 @@ class MainActivity : Activity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_NEARBY_PERMISSION) {
+        if (requestCode == REQUEST_NEARBY_PERMISSION && ::statusText.isInitialized) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 discoverPeers()
             } else {
