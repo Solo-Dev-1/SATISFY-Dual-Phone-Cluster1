@@ -1,15 +1,22 @@
 """Unit tests for Master-side task and response validation."""
+import json
 import unittest
 
-from discovery import build_announcement, parse_announcement\n\nfrom master import (
-    build_request,
-    validate_ping_response,
-    validate_response,
-)
+from discovery import build_announcement, parse_announcement
+from master import build_request, validate_ping_response, validate_response
 
 
 class MasterValidationTests(unittest.TestCase):
-    def test_parse_valid_discovery_announcement(self):\n        import json\n        packet = json.dumps(build_announcement()).encode("utf-8")\n        self.assertEqual(\n            parse_announcement(packet),\n            {"role": "worker", "tcp_port": 5055},\n        )\n\n    def test_reject_invalid_discovery_announcement(self):\n        for packet in (b"bad", b"{}", b"SATISFY_DISCOVER_V1", b" " * 600):\n            with self.subTest(packet=packet):\n                self.assertIsNone(parse_announcement(packet))\n\n    def test_accept_valid_ping_response(self):
+    def test_parse_valid_discovery_announcement(self):
+        packet = json.dumps(build_announcement()).encode("utf-8")
+        self.assertEqual(parse_announcement(packet), {"role": "worker", "tcp_port": 5055})
+
+    def test_reject_invalid_discovery_announcement(self):
+        for packet in (b"bad", b"{}", b"SATISFY_DISCOVER_V1", b" " * 600):
+            with self.subTest(packet=packet):
+                self.assertIsNone(parse_announcement(packet))
+
+    def test_accept_valid_ping_response(self):
         self.assertEqual(
             validate_ping_response({"ok": True, "task": "ping", "status": "online"}),
             {"status": "online"},
