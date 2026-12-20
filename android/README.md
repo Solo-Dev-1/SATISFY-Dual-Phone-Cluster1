@@ -1,32 +1,36 @@
-# Android Application
+# SATISFY Dual Cluster — Android
 
-A native Kotlin Android app skeleton now lives in this folder.
+Unified Advanced Edition foundation. Native Kotlin Android app with an adaptive phone/tablet dashboard.
 
-## Project
+## Build configuration
 
-- Gradle Kotlin DSL.
-- Android Gradle Plugin 8.9.2.
-- Kotlin Android plugin 2.0.21.
-- Java 17 bytecode target.
-- compileSdk 35, targetSdk 35, minSdk 26.
-- Application ID: com.satisfy.dualcluster.
+- Android Gradle Plugin: 8.9.2
+- Kotlin Android plugin: 2.0.21
+- Java target: 17
+- compileSdk / targetSdk: 35
+- minSdk: 26 (Android 8.0)
+- Version: 1.0.0 (versionCode 100)
 
-## Current screens
+## Current Android features
 
-- Role selection: Master or Worker.
-- Role placeholder screen with honest disconnected status.
-- Back navigation to role selection.
+- Adaptive dark dashboard with Overview, Devices, Tasks, Performance and Settings sections.
+- Responsive layouts for phone and tablet widths, with bottom navigation.
+- Master / Worker role selection.
+- Wi-Fi Direct peer discovery and per-peer connection requests.
+- Connection status refresh and disconnect action.
+- Local diagnostics for device model, Android release, battery and system memory.
+- Runtime nearby-device permission request for supported Android versions.
+
+## Compatibility
+
+The app's declared minimum OS is Android 8.0 (API 26). Actual Wi-Fi Direct support depends on hardware, OS version, permissions and manufacturer implementation. Devices without compatible Wi-Fi Direct support cannot use peer discovery. The UI adapts to different screen widths, but physical testing across device models is still required.
+
+## Security and functionality boundary
+
+This foundation does **not** yet implement app-level secure pairing, authenticated encrypted transport, persistent peer identity, task dispatch, remote task execution, worker balancing, or result collection. The Tasks screen clearly reports that task execution is not enabled. A formed Wi-Fi Direct group is not proof of peer identity. Do not send task data until a reviewed authenticated key-exchange protocol, peer verification, replay protection and encrypted transport are implemented and tested. Task handlers must remain allow-listed; arbitrary shell/code execution is out of scope.
+
+Device RAM and battery values are local diagnostics. Hardware resources are not combined across devices.
 
 ## Build
 
-Open the `android/` folder in Android Studio, allow Gradle sync, then build the app. A Gradle wrapper has not been committed yet, so use an installed Gradle/Android Studio setup to import the project.
-
-## Not implemented
-
-- Wi-Fi Direct discovery or connection.
-- Pairing code transfer or approval over the network.
-- Authenticated encryption or key exchange.
-- Persistent paired-device storage.
-- Task distribution between Android devices.
-
-The app currently demonstrates only the initial role-selection UI. It does not connect devices or run remote tasks. The Python prototype remains separate.
+The GitHub Actions workflow builds a debug APK and uploads it as an artifact when the workflow succeeds. Install the artifact on test devices only after reviewing the workflow result. Test discovery and connection on the actual hardware; emulator success cannot prove Wi-Fi Direct compatibility.
