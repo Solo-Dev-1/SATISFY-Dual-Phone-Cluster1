@@ -39,7 +39,7 @@ Worker completed sum_squares for n=1000
 Result: 333833500
 ```
 
-## 5. Run unit tests
+## 5. Check Worker status\n\nWith the Worker still running, use the Master device:\n\n```bash\npython master.py WORKER_IP --status\n```\n\nA reachable Worker should report `Worker status: online`. If it cannot be reached, the Master reports it as offline or unreachable. This is a one-time health check, not continuous monitoring.\n\n## 6. Run unit tests
 
 From the prototype folder:
 
