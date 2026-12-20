@@ -50,11 +50,11 @@ def send_request(worker_ip, request):
         (worker_ip.strip(), PORT), timeout=TIMEOUT_SECONDS
     ) as sock:
         sock.settimeout(TIMEOUT_SECONDS)
-        sock.sendall((json.dumps(request) + "\\n").encode("utf-8"))
+        sock.sendall((json.dumps(request) + "\n").encode("utf-8"))
         with sock.makefile("rb") as stream:
             data = stream.readline(MAX_RESPONSE_BYTES + 1)
 
-    if not data or len(data) > MAX_RESPONSE_BYTES or not data.endswith(b"\\n"):
+    if not data or len(data) > MAX_RESPONSE_BYTES or not data.endswith(b"\n"):
         raise ValueError("Invalid or oversized response")
     return json.loads(data.decode("utf-8"))
 
