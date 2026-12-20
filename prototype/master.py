@@ -81,7 +81,7 @@ def main():
             print("No Workers found on this local network.")
             return
         for worker in workers:
-            print(f"Worker found: {worker[\"ip\"]}:{worker[\"tcp_port\"]}")
+            print("Worker found: {}:{}".format(worker["ip"], worker["tcp_port"]))
         return
 
     if len(sys.argv) == 3 and sys.argv[2] == "--status":
