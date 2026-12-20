@@ -38,7 +38,7 @@ Worker completed sum_squares for n=1000
 Result: 333833500
 ```
 
-## 5. Check Worker status
+## 5. Discover Workers automatically\n\nStart `worker.py` on the Worker device. On the Master device, run:\n\n```bash\npython master.py --discover\n```\n\nThe Master sends a UDP broadcast on local network port 5056 and lists Workers that answer. Both devices must be on the same Wi-Fi/LAN, and the network must allow device-to-device broadcast traffic. Discovery does not pair devices or authenticate them; use only a trusted private network.\n\n## 6. Check Worker status
 
 With the Worker still running, use the Master device:
 
@@ -48,7 +48,7 @@ python master.py WORKER_IP --status
 
 A reachable Worker should report `Worker status: online`. If it cannot be reached, the Master reports it as offline or unreachable. This is a one-time health check, not continuous monitoring.
 
-## 6. Run unit tests
+## 7. Run unit tests
 
 From the prototype folder:
 
