@@ -1,11 +1,11 @@
 """Unit tests for Master-side task and response validation."""
 import unittest
 
-from master import build_request, validate_response
+from master import (\n    build_request,\n    validate_ping_response,\n    validate_response,\n)
 
 
 class MasterValidationTests(unittest.TestCase):
-    def test_build_valid_request(self):
+    def test_accept_valid_ping_response(self):\n        self.assertEqual(\n            validate_ping_response({"ok": True, "task": "ping", "status": "online"}),\n            {"status": "online"},\n        )\n\n    def test_reject_invalid_ping_response(self):\n        for response in (\n            None,\n            {"ok": False, "task": "ping", "status": "online"},\n            {"ok": True, "task": "other", "status": "online"},\n            {"ok": True, "task": "ping", "status": "offline"},\n        ):\n            with self.subTest(response=response):\n                with self.assertRaises(ValueError):\n                    validate_ping_response(response)\n\n    def test_build_valid_request(self):
         self.assertEqual(
             build_request(10),
             {"task": "sum_squares", "n": 10},
