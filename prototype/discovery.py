@@ -5,6 +5,7 @@ on the separate TCP endpoint and still uses the allow-listed protocol.
 """
 import json
 import socket
+import time
 
 DISCOVERY_PORT = 5056
 DISCOVERY_REQUEST = b"SATISFY_DISCOVER_V1"
@@ -67,7 +68,7 @@ def discover_workers(timeout=2.0):
         client.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         client.settimeout(min(float(timeout), 0.25))
         client.sendto(DISCOVERY_REQUEST, ("255.255.255.255", DISCOVERY_PORT))
-        deadline = __import__("time").monotonic() + float(timeout)
+        deadline = time.monotonic() + float(timeout)
         while True:
             remaining = deadline - __import__("time").monotonic()
             if remaining <= 0:
