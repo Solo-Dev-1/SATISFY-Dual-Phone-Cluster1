@@ -184,7 +184,7 @@ class MainActivity : Activity() {
         }
         card {
             addView(label("DISCOVERED DEVICES", 11f, MUTED, true))
-            peersBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            peersBox = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
             addView(peersBox, margin(0, 8, 0, 0))
             if (discoveredDevices.isEmpty()) peersBox.addView(label("No scan results yet. Tap Scan nearby devices.", 13f, MUTED))
             else showPeers()
