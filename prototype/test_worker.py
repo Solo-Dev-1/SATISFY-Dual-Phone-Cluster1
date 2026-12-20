@@ -1,0 +1,31 @@
+"""Unit tests for the allow-listed Worker task."""
+import unittest
+from worker import handle_request
+
+
+class WorkerTaskTests(unittest.TestCase):
+    def test_sum_squares_zero(self):
+        self.assertEqual(handle_request({"task": "sum_squares", "n": 0})["result"], 0)
+
+    def test_sum_squares_ten(self):
+        self.assertEqual(handle_request({"task": "sum_squares", "n": 10})["result"], 385)
+
+    def test_reject_unknown_task(self):
+        with self.assertRaises(ValueError):
+            handle_request({"task": "run_shell", "n": 1})
+
+    def test_reject_negative_n(self):
+        with self.assertRaises(ValueError):
+            handle_request({"task": "sum_squares", "n": -1})
+
+    def test_reject_too_large_n(self):
+        with self.assertRaises(ValueError):
+            handle_request({"task": "sum_squares", "n": 100001})
+
+    def test_reject_non_integer_n(self):
+        with self.assertRaises(ValueError):
+            handle_request({"task": "sum_squares", "n": "10"})
+
+
+if __name__ == "__main__":
+    unittest.main()
