@@ -26,7 +26,6 @@ On the Worker, check its local Wi-Fi IP address in Android Wi-Fi network details
 On the Master device, run:
 
 ```bash
-cd prototype
 python master.py WORKER_IP 1000
 ```
 
@@ -39,7 +38,17 @@ Worker completed sum_squares for n=1000
 Result: 333833500
 ```
 
-## 5. Check Worker status\n\nWith the Worker still running, use the Master device:\n\n```bash\npython master.py WORKER_IP --status\n```\n\nA reachable Worker should report `Worker status: online`. If it cannot be reached, the Master reports it as offline or unreachable. This is a one-time health check, not continuous monitoring.\n\n## 6. Run unit tests
+## 5. Check Worker status
+
+With the Worker still running, use the Master device:
+
+```bash
+python master.py WORKER_IP --status
+```
+
+A reachable Worker should report `Worker status: online`. If it cannot be reached, the Master reports it as offline or unreachable. This is a one-time health check, not continuous monitoring.
+
+## 6. Run unit tests
 
 From the prototype folder:
 
@@ -49,6 +58,6 @@ python -m unittest -v
 
 ## Important safety note
 
-This is an early LAN-only prototype. It has no authentication or encryption. Use it only on a trusted private network and do not expose port 5055 to the internet. The Worker accepts only the fixed `sum_squares` task; it does not run shell commands or arbitrary code.
+This is an early LAN-only prototype. It has no authentication or encryption. Use it only on a trusted private network and do not expose port 5055 to the internet. The Worker accepts only the fixed `ping` and `sum_squares` tasks; it does not run shell commands or arbitrary code.
 
 Wi-Fi Direct, automatic discovery, authentication, and encrypted transport are not implemented yet.
