@@ -1,7 +1,7 @@
 """SATISFY Dual Phone Cluster - Worker prototype.
 
-Only accepts the allow-listed sum_squares task. Never executes shell commands
-or arbitrary code received over the network.
+Accepts only the explicitly allow-listed ping and sum_squares tasks.
+Never executes shell commands or arbitrary code received over the network.
 """
 import json
 import socket
@@ -16,7 +16,11 @@ CLIENT_TIMEOUT_SECONDS = 5
 def handle_request(request):
     if not isinstance(request, dict):
         raise ValueError("Request must be a JSON object")
-    if request.get("task") != "sum_squares":
+
+    task = request.get("task")
+    if task == "ping":
+        return {"ok": True, "task": "ping", "status": "online"}
+    if task != "sum_squares":
         raise ValueError("Unsupported task")
 
     n = request.get("n")
@@ -35,7 +39,7 @@ def handle_request(request):
 
 def main():
     print(f"SATISFY Worker listening on {HOST}:{PORT}")
-    print("Only the sum_squares task is enabled.")
+    print("Allowed tasks: ping, sum_squares")
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
         server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         server.bind((HOST, PORT))
@@ -49,7 +53,7 @@ def main():
                 try:
                     with conn.makefile("rb") as stream:
                         data = stream.readline(MAX_REQUEST_BYTES + 1)
-                    if not data or len(data) > MAX_REQUEST_BYTES or not data.endswith(b"\n"):
+                    if not data or len(data) > MAX_REQUEST_BYTES or not data.endswith(b"\\n"):
                         raise ValueError("Invalid or oversized request line")
                     request = json.loads(data.decode("utf-8"))
                     response = handle_request(request)
@@ -59,7 +63,7 @@ def main():
                     response = {"ok": False, "error": "Request timed out"}
 
                 try:
-                    conn.sendall((json.dumps(response) + "\n").encode("utf-8"))
+                    conn.sendall((json.dumps(response) + "\\n").encode("utf-8"))
                 except OSError:
                     print("Could not send response; client disconnected.")
 
