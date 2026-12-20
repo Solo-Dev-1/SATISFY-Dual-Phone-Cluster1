@@ -4,7 +4,7 @@ from worker import MAX_N, handle_request
 
 
 class WorkerTaskTests(unittest.TestCase):
-    def test_sum_squares_zero(self):
+    def test_ping_reports_online(self):\n        self.assertEqual(\n            handle_request({"task": "ping"}),\n            {"ok": True, "task": "ping", "status": "online"},\n        )\n\n    def test_sum_squares_zero(self):
         self.assertEqual(handle_request({"task": "sum_squares", "n": 0})["result"], 0)
 
     def test_sum_squares_ten(self):
