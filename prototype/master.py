@@ -3,6 +3,8 @@ import json
 import socket
 import sys
 
+from discovery import discover_workers
+
 PORT = 5055
 TIMEOUT_SECONDS = 5
 MAX_N = 100_000
@@ -69,6 +71,19 @@ def check_worker(worker_ip):
 
 
 def main():
+    if len(sys.argv) == 2 and sys.argv[1] == "--discover":
+        try:
+            workers = discover_workers()
+        except OSError as exc:
+            print(f"Discovery failed: {exc}")
+            raise SystemExit(1)
+        if not workers:
+            print("No Workers found on this local network.")
+            return
+        for worker in workers:
+            print(f"Worker found: {worker[\"ip\"]}:{worker[\"tcp_port\"]}")
+        return
+
     if len(sys.argv) == 3 and sys.argv[2] == "--status":
         try:
             status = check_worker(sys.argv[1])
@@ -82,6 +97,7 @@ def main():
         print("Usage:")
         print("  python master.py WORKER_IP N")
         print("  python master.py WORKER_IP --status")
+        print("  python master.py --discover")
         raise SystemExit(2)
 
     worker_ip = sys.argv[1]
