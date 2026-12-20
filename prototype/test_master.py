@@ -3,7 +3,12 @@ import json
 import unittest
 
 from discovery import build_announcement, parse_announcement
-from master import build_request, validate_ping_response, validate_response
+from master import (
+    build_request,
+    send_request,
+    validate_ping_response,
+    validate_response,
+)
 
 
 class MasterValidationTests(unittest.TestCase):
@@ -15,6 +20,16 @@ class MasterValidationTests(unittest.TestCase):
         for packet in (b"bad", b"{}", b"SATISFY_DISCOVER_V1", b" " * 600):
             with self.subTest(packet=packet):
                 self.assertIsNone(parse_announcement(packet))
+
+    def test_send_request_rejects_invalid_port(self):
+        for port in (0, 65536, -1, True, "5055"):
+            with self.subTest(port=port):
+                with self.assertRaises(ValueError):
+                    send_request("127.0.0.1", {"task": "ping"}, port)
+
+    def test_send_request_rejects_empty_host(self):
+        with self.assertRaises(ValueError):
+            send_request(" ", {"task": "ping"})
 
     def test_accept_valid_ping_response(self):
         self.assertEqual(
