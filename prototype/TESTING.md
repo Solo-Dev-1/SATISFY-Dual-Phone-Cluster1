@@ -23,11 +23,19 @@ With the Worker running, use the Master device:
 python master.py --discover
 ```
 
-The Master sends a UDP broadcast on local network port 5056 and lists Workers that answer. Both devices must be on the same Wi-Fi/LAN, and the network must allow device-to-device broadcast traffic. Discovery does not pair devices or authenticate them; use only a trusted private network.
+The Master sends a UDP broadcast on local network port 5056 and lists Workers that answer. Both devices must be on the same Wi-Fi/LAN, and the network must allow device-to-device broadcast traffic.
 
-## 4. Run a task
+## 4. Automatically connect to one discovered Worker
 
-For now, copy the discovered Worker's IP address and run:
+If exactly one Worker is found, the Master can now connect and run a task in one command:
+
+```bash
+python master.py --run-discovered 1000
+```
+
+For safety, the command stops if zero or multiple Workers are discovered. If multiple Workers appear, choose the intended device by its IP address and use the explicit-IP command below. Discovery is not authentication or pairing.
+
+## 5. Run a task using a known IP
 
 ```bash
 python master.py WORKER_IP 1000
@@ -40,7 +48,7 @@ Worker completed sum_squares for n=1000
 Result: 333833500
 ```
 
-## 5. Check Worker status
+## 6. Check Worker status
 
 ```bash
 python master.py WORKER_IP --status
@@ -48,7 +56,7 @@ python master.py WORKER_IP --status
 
 A reachable Worker should report `Worker status: online`. This is a one-time health check, not continuous monitoring.
 
-## 6. Run unit tests
+## 7. Run unit tests
 
 From the prototype folder:
 
