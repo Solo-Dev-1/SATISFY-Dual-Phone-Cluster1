@@ -1,7 +1,4 @@
-"""SATISFY Dual Phone Cluster - Master prototype.
-
-Connects to a configured Worker and sends one allow-listed computation.
-"""
+"""SATISFY Dual Phone Cluster - Master prototype."""
 import json
 import socket
 import sys
@@ -13,7 +10,6 @@ MAX_RESPONSE_BYTES = 4096
 
 
 def build_request(n):
-    """Validate and build a supported task request."""
     if isinstance(n, bool) or not isinstance(n, int):
         raise ValueError("n must be an integer")
     if not 0 <= n <= MAX_N:
@@ -22,7 +18,6 @@ def build_request(n):
 
 
 def validate_response(response, expected_n):
-    """Reject malformed or mismatched Worker responses."""
     if not isinstance(response, dict):
         raise ValueError("Worker response must be a JSON object")
     if response.get("ok") is not True:
@@ -37,11 +32,19 @@ def validate_response(response, expected_n):
     return result
 
 
-def run_task(worker_ip, n):
-    """Send one validated task to a Worker and return its result."""
+def validate_ping_response(response):
+    if not isinstance(response, dict):
+        raise ValueError("Worker response must be a JSON object")
+    if response.get("ok") is not True or response.get("task") != "ping":
+        raise ValueError("Worker did not return a valid ping response")
+    if response.get("status") != "online":
+        raise ValueError("Worker is not reporting online")
+    return {"status": "online"}
+
+
+def send_request(worker_ip, request):
     if not isinstance(worker_ip, str) or not worker_ip.strip():
         raise ValueError("Worker address must not be empty")
-    request = build_request(n)
 
     with socket.create_connection(
         (worker_ip.strip(), PORT), timeout=TIMEOUT_SECONDS
@@ -53,13 +56,32 @@ def run_task(worker_ip, n):
 
     if not data or len(data) > MAX_RESPONSE_BYTES or not data.endswith(b"\\n"):
         raise ValueError("Invalid or oversized response")
-    response = json.loads(data.decode("utf-8"))
-    return validate_response(response, n)
+    return json.loads(data.decode("utf-8"))
+
+
+def run_task(worker_ip, n):
+    return validate_response(send_request(worker_ip, build_request(n)), n)
+
+
+def check_worker(worker_ip):
+    response = send_request(worker_ip, {"task": "ping"})
+    return validate_ping_response(response)
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[2] == "--status":
+        try:
+            status = check_worker(sys.argv[1])
+        except (ValueError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            print(f"Worker offline or unreachable: {exc}")
+            raise SystemExit(1)
+        print("Worker status:", status["status"])
+        return
+
     if len(sys.argv) != 3:
-        print("Usage: python master.py WORKER_IP N")
+        print("Usage:")
+        print("  python master.py WORKER_IP N")
+        print("  python master.py WORKER_IP --status")
         raise SystemExit(2)
 
     worker_ip = sys.argv[1]
