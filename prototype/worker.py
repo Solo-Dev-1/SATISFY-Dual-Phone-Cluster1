@@ -53,7 +53,7 @@ def main():
                 try:
                     with conn.makefile("rb") as stream:
                         data = stream.readline(MAX_REQUEST_BYTES + 1)
-                    if not data or len(data) > MAX_REQUEST_BYTES or not data.endswith(b"\\n"):
+                    if not data or len(data) > MAX_REQUEST_BYTES or not data.endswith(b"\n"):
                         raise ValueError("Invalid or oversized request line")
                     request = json.loads(data.decode("utf-8"))
                     response = handle_request(request)
@@ -63,7 +63,7 @@ def main():
                     response = {"ok": False, "error": "Request timed out"}
 
                 try:
-                    conn.sendall((json.dumps(response) + "\\n").encode("utf-8"))
+                    conn.sendall((json.dumps(response) + "\n").encode("utf-8"))
                 except OSError:
                     print("Could not send response; client disconnected.")
 
