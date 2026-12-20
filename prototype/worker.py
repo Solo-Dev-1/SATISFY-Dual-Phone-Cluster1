@@ -5,6 +5,9 @@ Never executes shell commands or arbitrary code received over the network.
 """
 import json
 import socket
+import threading
+
+from discovery import serve_discovery
 
 HOST = "0.0.0.0"
 PORT = 5055
@@ -40,6 +43,9 @@ def handle_request(request):
 def main():
     print(f"SATISFY Worker listening on {HOST}:{PORT}")
     print("Allowed tasks: ping, sum_squares")
+    discovery_thread = threading.Thread(target=serve_discovery, daemon=True)
+    discovery_thread.start()
+    print("UDP discovery listening on port 5056")
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
         server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         server.bind((HOST, PORT))
