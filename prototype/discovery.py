@@ -70,7 +70,7 @@ def discover_workers(timeout=2.0):
         client.sendto(DISCOVERY_REQUEST, ("255.255.255.255", DISCOVERY_PORT))
         deadline = time.monotonic() + float(timeout)
         while True:
-            remaining = deadline - __import__("time").monotonic()
+            remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
             client.settimeout(min(remaining, 0.25))
