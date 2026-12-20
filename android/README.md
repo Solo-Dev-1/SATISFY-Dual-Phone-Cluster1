@@ -1,32 +1,50 @@
-# Android Application
+# SATISFY Dual Cluster — Android App
 
-A native Kotlin Android app skeleton now lives in this folder.
+Native Kotlin Android application for the two-device cluster prototype.
 
-## Project
+## Project configuration
 
-- Gradle Kotlin DSL.
-- Android Gradle Plugin 8.9.2.
-- Kotlin Android plugin 2.0.21.
-- Java 17 bytecode target.
-- compileSdk 35, targetSdk 35, minSdk 26.
-- Application ID: com.satisfy.dualcluster.
+- Android Gradle Plugin: 8.9.2
+- Kotlin Android plugin: 2.0.21
+- Java target: 17
+- compileSdk / targetSdk: 35
+- minSdk: 26
+- Application ID: `com.satisfy.dualcluster`
 
-## Current screens
+## Implemented in the current app
 
-- Role selection: Master or Worker.
-- Role placeholder screen with honest disconnected status.
-- Back navigation to role selection.
+- Master / Worker role selection.
+- Wi-Fi Direct peer discovery.
+- A connection-request action for each discovered peer.
+- Wi-Fi Direct group status reporting and disconnect control.
+- Scrollable phone/tablet layout.
+- Local device diagnostics: model, Android version, battery level, and system memory information.
+- Runtime permission request for nearby-device discovery.
+
+## Important limitations
+
+This milestone establishes device discovery and Wi-Fi Direct connection controls only. It does **not** yet provide:
+
+- Secure app-level pairing or identity verification.
+- Authenticated encrypted task transport.
+- Persistent paired-device identities or revocation.
+- Task queue, task splitting, remote task execution, or result collection.
+- Combined RAM, CPU, or GPU resources across devices.
+
+A Wi-Fi Direct group being formed is not proof that the other app is trusted. Do not send task data until a reviewed authenticated key-exchange protocol, peer verification, replay protection, and encrypted transport are implemented and tested. Keep task types allow-listed; never add arbitrary shell or code execution.
 
 ## Build
 
-Open the `android/` folder in Android Studio, allow Gradle sync, then build the app. A Gradle wrapper has not been committed yet, so use an installed Gradle/Android Studio setup to import the project.
+Open the `android/` directory in Android Studio and allow Gradle sync. The GitHub Actions workflow `.github/workflows/android-build.yml` builds a debug APK and uploads it as an artifact when a matching workflow run succeeds.
 
-## Not implemented
+## First two-device test
 
-- Wi-Fi Direct discovery or connection.
-- Pairing code transfer or approval over the network.
-- Authenticated encryption or key exchange.
-- Persistent paired-device storage.
-- Task distribution between Android devices.
+1. Install the same debug APK on both Android devices.
+2. Turn on Wi-Fi on both devices.
+3. Open the app and choose Master on one device and Worker on the other.
+4. Scan for nearby devices on either device.
+5. Select the other device and request a connection.
+6. Follow any Android system confirmation shown.
+7. Check the connection status on both devices, then test Disconnect.
 
-The app currently demonstrates only the initial role-selection UI. It does not connect devices or run remote tasks. The Python prototype remains separate.
+The app must not be treated as a secure task cluster yet. Validate connection behavior on the actual devices before implementing task traffic.
