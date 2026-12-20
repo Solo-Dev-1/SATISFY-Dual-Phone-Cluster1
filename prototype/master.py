@@ -44,12 +44,14 @@ def validate_ping_response(response):
     return {"status": "online"}
 
 
-def send_request(worker_ip, request):
+def send_request(worker_ip, request, port=PORT):
     if not isinstance(worker_ip, str) or not worker_ip.strip():
         raise ValueError("Worker address must not be empty")
+    if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+        raise ValueError("Worker port must be between 1 and 65535")
 
     with socket.create_connection(
-        (worker_ip.strip(), PORT), timeout=TIMEOUT_SECONDS
+        (worker_ip.strip(), port), timeout=TIMEOUT_SECONDS
     ) as sock:
         sock.settimeout(TIMEOUT_SECONDS)
         sock.sendall((json.dumps(request) + "\n").encode("utf-8"))
@@ -61,12 +63,13 @@ def send_request(worker_ip, request):
     return json.loads(data.decode("utf-8"))
 
 
-def run_task(worker_ip, n):
-    return validate_response(send_request(worker_ip, build_request(n)), n)
+def run_task(worker_ip, n, port=PORT):
+    response = send_request(worker_ip, build_request(n), port)
+    return validate_response(response, n)
 
 
-def check_worker(worker_ip):
-    response = send_request(worker_ip, {"task": "ping"})
+def check_worker(worker_ip, port=PORT):
+    response = send_request(worker_ip, {"task": "ping"}, port)
     return validate_ping_response(response)
 
 
@@ -84,6 +87,26 @@ def main():
             print("Worker found: {}:{}".format(worker["ip"], worker["tcp_port"]))
         return
 
+    if len(sys.argv) == 3 and sys.argv[1] == "--run-discovered":
+        try:
+            n = int(sys.argv[2])
+            workers = discover_workers()
+            if not workers:
+                raise ValueError("No Workers found on this local network")
+            if len(workers) != 1:
+                raise ValueError(
+                    "Multiple Workers found; use an explicit WORKER_IP to choose one"
+                )
+            worker = workers[0]
+            result = run_task(worker["ip"], n, worker["tcp_port"])
+        except (ValueError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            print(f"Task failed: {exc}")
+            raise SystemExit(1)
+        print("Connected to discovered Worker:", worker["ip"])
+        print(f"Worker completed sum_squares for n={n}")
+        print("Result:", result)
+        return
+
     if len(sys.argv) == 3 and sys.argv[2] == "--status":
         try:
             status = check_worker(sys.argv[1])
@@ -98,6 +121,7 @@ def main():
         print("  python master.py WORKER_IP N")
         print("  python master.py WORKER_IP --status")
         print("  python master.py --discover")
+        print("  python master.py --run-discovered N")
         raise SystemExit(2)
 
     worker_ip = sys.argv[1]
